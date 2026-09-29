@@ -1,0 +1,1454 @@
+/* ==========================================================================
+   PAJARERO 🐦🌿 - SISTEMA DE DISEÑO MÓVIL (CALI, COLOMBIA)
+   Estética de videojuego móvil moderno, naturaleza tropical, glassmorphism,
+   microanimaciones táctiles y soporte PWA / Android.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;700;800;900&display=swap');
+
+:root {
+  --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Outfit', sans-serif;
+
+  /* Paleta Tropical Cali */
+  --bg-app: #061712;
+  --bg-surface: #0a241b;
+  --bg-card: rgba(16, 43, 33, 0.85);
+  --bg-card-hover: rgba(23, 61, 48, 0.95);
+  --border-glass: rgba(255, 255, 255, 0.12);
+  --border-glass-strong: rgba(52, 211, 153, 0.35);
+
+  --primary: #10b981;
+  --primary-light: #34d399;
+  --primary-glow: rgba(16, 185, 129, 0.4);
+  --gold: #f59e0b;
+  --gold-light: #fbbf24;
+  --cyan: #06b6d4;
+  --cyan-light: #38bdf8;
+  --coral: #f43f5e;
+  --coral-light: #fb7185;
+
+  --text-main: #f0fdf4;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 45px rgba(0, 0, 0, 0.6);
+  --shadow-glow: 0 0 25px var(--primary-glow);
+
+  --safe-bottom: env(safe-area-inset-bottom, 12px);
+  --safe-top: env(safe-area-inset-top, 12px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+body {
+  font-family: var(--font-main);
+  background-color: #030a08;
+  color: var(--text-main);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* --- CONTENEDOR SHELL MÓVIL --- */
+.mobile-viewport-shell {
+  width: 100%;
+  max-width: 440px;
+  height: 100vh;
+  height: 100dvh;
+  background-color: var(--bg-app);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+@media (min-width: 480px) {
+  .mobile-viewport-shell {
+    height: 94vh;
+    max-height: 920px;
+    border-radius: 40px;
+    border: 8px solid #1a2e26;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(52, 211, 153, 0.2);
+  }
+}
+
+/* --- CANVAS DE PARTÍCULAS SUPERPUESTO --- */
+#particle-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* --- HUD SUPERIOR --- */
+.app-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding: calc(var(--safe-top) + 8px) 16px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(6, 23, 18, 0.92) 0%, rgba(6, 23, 18, 0.5) 75%, transparent 100%);
+  pointer-events: auto;
+}
+
+.brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(10, 36, 27, 0.7);
+  backdrop-filter: blur(10px);
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-glass);
+}
+
+.brand-icon {
+  font-size: 1.25rem;
+  animation: gentle-bounce 3s infinite ease-in-out;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.5px;
+  background: linear-gradient(135deg, #f0fdf4 0%, #34d399 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-icon-hud {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-full);
+  background: rgba(10, 36, 27, 0.75);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-glass);
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-icon-hud:active {
+  transform: scale(0.92);
+  background: rgba(16, 185, 129, 0.3);
+}
+
+/* --- VISTAS PRINCIPALES (SPA) --- */
+.views-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+
+.view-section {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: none;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.view-section.active {
+  display: flex;
+}
+
+/* ==========================================================================
+   VISTA 1: EXPLORACIÓN Y CALLES DE CALI
+   ========================================================================== */
+#view-explore {
+  overflow: hidden;
+}
+
+.scene-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #061712;
+  overflow: hidden;
+}
+
+/* Fondo panorámico con movimiento */
+.scene-background-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 220%;
+  height: 100%;
+  transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: transform;
+}
+
+.scene-bg-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.92) contrast(1.05) saturate(1.1);
+}
+
+/* Viñeta y gradientes para legibilidad y ambiente */
+.scene-overlay-gradient {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 30%, rgba(6, 23, 18, 0.4) 75%, rgba(6, 23, 18, 0.85) 100%),
+              linear-gradient(180deg, rgba(6, 23, 18, 0.6) 0%, transparent 20%, transparent 60%, rgba(6, 23, 18, 0.9) 100%);
+  pointer-events: none;
+}
+
+/* Tarjeta informativa de la ubicación actual */
+.location-pill-card {
+  position: absolute;
+  top: 72px;
+  left: 16px;
+  right: 16px;
+  background: rgba(10, 36, 27, 0.85);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-glass-strong);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-md);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.location-info {
+  flex: 1;
+}
+
+.location-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--primary-light);
+  letter-spacing: 0.8px;
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.location-title {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.location-alt {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.btn-change-location {
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid var(--primary);
+  color: #fff;
+  border-radius: var(--radius-full);
+  padding: 7px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.btn-change-location:active {
+  background: var(--primary);
+  transform: scale(0.95);
+}
+
+/* AVATAR DEL EXPLORADOR */
+.explorer-avatar-container {
+  position: absolute;
+  bottom: 155px;
+  left: 45%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  transition: left 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.explorer-avatar {
+  width: 90px;
+  height: 130px;
+  position: relative;
+}
+
+/* Ilustración vectorial SVG del explorador */
+.avatar-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6));
+}
+
+.avatar-shadow {
+  width: 70px;
+  height: 16px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 50%;
+  filter: blur(4px);
+  margin-top: -6px;
+}
+
+/* Animaciones del explorador */
+.walking .avatar-svg {
+  animation: avatar-walk 0.5s infinite alternate ease-in-out;
+}
+
+.arm-reaching .avatar-arm {
+  transform-origin: 20px 45px;
+  animation: reach-arm 1.2s forwards ease-out;
+}
+
+/* Alerta de avistamiento en el escenario */
+.encounter-alert-toast {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  background: rgba(6, 23, 18, 0.95);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-lg);
+  padding: 18px 24px;
+  box-shadow: 0 0 35px rgba(245, 158, 11, 0.5);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 40;
+  text-align: center;
+  animation: pop-alert 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.encounter-alert-toast.visible {
+  display: flex;
+}
+
+.alert-icon {
+  font-size: 2.2rem;
+  animation: pulse-ring 1s infinite alternate ease-in-out;
+}
+
+.alert-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--gold-light);
+}
+
+.alert-desc {
+  font-size: 0.8rem;
+  color: #e2e8f0;
+}
+
+/* CONTROLES DE DESPLAZAMIENTO TÁCTIL */
+.exploration-controls-panel {
+  position: absolute;
+  bottom: 84px;
+  left: 16px;
+  right: 16px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Hitos de recorrido: 1 -> 2 -> 3 -> 4 */
+.waypoints-progress-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(10, 36, 27, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-full);
+  padding: 6px 14px;
+}
+
+.waypoint-node {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid transparent;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.waypoint-node.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: #fff;
+  box-shadow: 0 0 12px var(--primary-glow);
+  transform: scale(1.15);
+}
+
+.waypoint-node.passed {
+  background: rgba(16, 185, 129, 0.4);
+  color: var(--primary-light);
+}
+
+.waypoint-line {
+  flex: 1;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0 4px;
+  border-radius: 2px;
+}
+
+.waypoint-line.active {
+  background: var(--primary);
+}
+
+.walk-buttons-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-walk {
+  flex: 1;
+  height: 52px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border: none;
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-walk:active {
+  transform: translateY(2px) scale(0.98);
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+}
+
+.btn-walk-nav {
+  width: 52px;
+  height: 52px;
+  background: rgba(10, 36, 27, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass-strong);
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.15s ease;
+}
+
+.btn-walk-nav:active {
+  transform: scale(0.92);
+  background: rgba(16, 185, 129, 0.3);
+}
+
+/* ==========================================================================
+   MODAL DE ENCUENTRO Y ALIMENTACIÓN
+   ========================================================================== */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 13, 10, 0.82);
+  backdrop-filter: blur(10px);
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  justify-content: flex-end;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.open {
+  display: flex;
+  opacity: 1;
+}
+
+/* Contenido del encuentro */
+.encounter-stage {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px 20px;
+}
+
+/* El ave en el escenario */
+.perched-bird-wrapper {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+/* Aura mágica alrededor del ave */
+.bird-radiance-halo {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.3) 0%, rgba(245, 158, 11, 0.2) 50%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.bird-radiance-halo.glowing {
+  opacity: 1;
+  animation: rotate-halo 4s infinite linear;
+}
+
+.bird-actor-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.7));
+  animation: bird-idle 3s infinite ease-in-out;
+  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bird-actor-img.bounce {
+  animation: bird-happy 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bird-actor-img.tilt-reject {
+  animation: bird-reject 0.5s ease;
+}
+
+/* ESFERA DE LUZ PARA CAPTURA */
+.light-capture-orb {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 10%, #fbbf24 40%, #10b981 75%, transparent 100%);
+  box-shadow: 0 0 35px #fbbf24, 0 0 70px #10b981;
+  display: none;
+  z-index: 120;
+}
+
+/* BARRA DE CONFIANZA ❤️ */
+.trust-bar-container {
+  width: 90%;
+  max-width: 320px;
+  background: rgba(10, 36, 27, 0.85);
+  border: 1px solid var(--border-glass-strong);
+  border-radius: var(--radius-full);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 12px;
+}
+
+.trust-heart-icon {
+  font-size: 1.3rem;
+  color: var(--coral);
+  animation: pulse-heart 1.2s infinite ease-in-out;
+}
+
+.trust-meter-rail {
+  flex: 1;
+  height: 14px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  position: relative;
+}
+
+.trust-meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f43f5e 0%, #f59e0b 50%, #10b981 100%);
+  border-radius: var(--radius-full);
+  transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+}
+
+.trust-meter-text {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #fff;
+  min-width: 42px;
+  text-align: right;
+}
+
+/* Diálogo pedagógico */
+.encounter-dialog-box {
+  width: 92%;
+  max-width: 350px;
+  background: rgba(13, 40, 30, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-glass-strong);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.dialog-lead {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  letter-spacing: 0.6px;
+  margin-bottom: 4px;
+}
+
+.dialog-text {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.35;
+}
+
+.dialog-feedback {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: var(--primary-light);
+  min-height: 18px;
+}
+
+/* CAJÓN TÁCTIL DE ALIMENTOS */
+.food-selection-drawer {
+  background: rgba(10, 36, 27, 0.96);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border-glass-strong);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: 16px 16px calc(var(--safe-bottom) + 12px);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.food-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.food-drawer-title {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--text-main);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.food-items-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.food-card-btn {
+  background: rgba(18, 52, 40, 0.75);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  color: var(--text-main);
+}
+
+.food-card-btn:active {
+  transform: scale(0.92);
+  border-color: var(--primary);
+  background: rgba(16, 185, 129, 0.25);
+}
+
+.food-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+}
+
+.food-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* ==========================================================================
+   PANTALLA DE CELEBRACIÓN DE CAPTURA (PASO 6)
+   ========================================================================== */
+.capture-success-screen {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 23, 18, 0.96);
+  backdrop-filter: blur(20px);
+  z-index: 200;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  animation: fade-in 0.4s ease-out;
+}
+
+.capture-success-screen.visible {
+  display: flex;
+}
+
+.success-badge-banner {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-full);
+  padding: 8px 18px;
+  color: var(--gold-light);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  margin-bottom: 20px;
+  animation: bounce-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.captured-bird-hero {
+  width: 180px;
+  height: 180px;
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.captured-bird-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.8));
+  animation: float-hero 3s infinite alternate ease-in-out;
+}
+
+.success-titles {
+  margin-bottom: 24px;
+}
+
+.success-common-name {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.success-sci-name {
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--primary-light);
+  margin-bottom: 12px;
+}
+
+.success-tagline {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  max-width: 300px;
+  line-height: 1.4;
+}
+
+.success-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 280px;
+}
+
+.btn-primary-action {
+  width: 100%;
+  height: 50px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border: none;
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+  transition: all 0.15s ease;
+}
+
+.btn-primary-action:active {
+  transform: scale(0.97);
+}
+
+.btn-secondary-action {
+  width: 100%;
+  height: 46px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-secondary-action:active {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ==========================================================================
+   VISTA 2: INVENTARIO "MI AVIARIO"
+   ========================================================================== */
+#view-aviary {
+  padding: calc(var(--safe-top) + 64px) 16px calc(var(--safe-bottom) + 84px);
+}
+
+.view-hero-header {
+  margin-bottom: 18px;
+}
+
+.view-hero-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+}
+
+.view-hero-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.aviary-stats-chip {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid var(--primary-light);
+  border-radius: var(--radius-full);
+  padding: 5px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary-light);
+}
+
+.aviary-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.aviary-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.aviary-card.unlocked {
+  cursor: pointer;
+  border-color: var(--border-glass-strong);
+}
+
+.aviary-card.unlocked:active {
+  transform: scale(0.98);
+  background: var(--bg-card-hover);
+}
+
+.aviary-card.locked {
+  opacity: 0.65;
+  filter: grayscale(0.6);
+}
+
+.aviary-card-thumb {
+  width: 78px;
+  height: 78px;
+  border-radius: var(--radius-md);
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.aviary-card-thumb img {
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+}
+
+.aviary-card.locked .aviary-card-thumb img {
+  filter: brightness(0) invert(1) opacity(0.3);
+}
+
+.aviary-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.aviary-badge-status {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  margin-bottom: 4px;
+}
+
+.aviary-card-name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aviary-card-sci {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--primary-light);
+  margin-bottom: 4px;
+}
+
+.aviary-card-meta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   MODAL DE FICHA EDUCATIVA DETALLADA
+   ========================================================================== */
+.sheet-modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 13, 10, 0.9);
+  backdrop-filter: blur(14px);
+  z-index: 150;
+  display: none;
+  flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(var(--safe-top) + 16px) 16px calc(var(--safe-bottom) + 24px);
+}
+
+.sheet-modal-overlay.open {
+  display: flex;
+}
+
+.sheet-header-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.btn-back-sheet {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-full);
+  padding: 8px 16px;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.sheet-hero-banner {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.2) 0%, rgba(10, 36, 27, 0.8) 100%);
+  border: 1px solid var(--border-glass-strong);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.sheet-hero-img {
+  width: 190px;
+  height: 190px;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.7));
+  margin-bottom: 12px;
+}
+
+.sheet-common-title {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+.sheet-sci-title {
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--primary-light);
+  margin-top: 2px;
+  margin-bottom: 10px;
+}
+
+/* Tarjetas informativas de la ficha */
+.sheet-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sheet-info-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-tagline {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--primary-light);
+  letter-spacing: 0.8px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-body-text {
+  font-size: 0.86rem;
+  color: #e2e8f0;
+  line-height: 1.45;
+}
+
+.curiosity-bullet {
+  margin-top: 6px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   VISTA 3: RED ECOLÓGICA INTERACTIVA 🌿
+   ========================================================================== */
+#view-eco-network {
+  padding: calc(var(--safe-top) + 64px) 16px calc(var(--safe-bottom) + 84px);
+}
+
+.network-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.network-chain-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass-strong);
+  border-radius: var(--radius-lg);
+  padding: 18px 16px;
+  box-shadow: var(--shadow-md);
+}
+
+.network-chain-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.network-bird-tag {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.network-flow-nodes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.network-flow-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(10, 36, 27, 0.7);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+}
+
+.network-flow-step.highlight {
+  border-color: var(--primary);
+  background: rgba(16, 185, 129, 0.2);
+}
+
+.flow-icon {
+  font-size: 1.4rem;
+}
+
+.flow-info {
+  flex: 1;
+}
+
+.flow-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.flow-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.flow-arrow-down {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--primary-light);
+  line-height: 0.8;
+}
+
+.network-narrative {
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+  border-left: 3px solid var(--primary);
+}
+
+/* ==========================================================================
+   VISTA 4: MÉTRICAS Y VALIDACIÓN DE INVESTIGACIÓN 📊
+   ========================================================================== */
+#view-stats {
+  padding: calc(var(--safe-top) + 64px) 16px calc(var(--safe-bottom) + 84px);
+}
+
+.metrics-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.metric-stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.metric-value {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 900;
+  color: var(--primary-light);
+  margin-top: 2px;
+}
+
+.metric-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.research-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* ==========================================================================
+   MODAL SELECTOR DE ESCENARIOS / ZONAS DE CALI
+   ========================================================================== */
+.zone-selector-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 13, 10, 0.9);
+  backdrop-filter: blur(16px);
+  z-index: 120;
+  display: none;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px 16px calc(var(--safe-bottom) + 16px);
+}
+
+.zone-selector-modal.open {
+  display: flex;
+}
+
+.zone-selector-sheet {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-glass-strong);
+  border-radius: var(--radius-lg);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.zone-card-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.zone-card-option.active {
+  border-color: var(--primary);
+  background: rgba(16, 185, 129, 0.25);
+}
+
+.zone-thumb-img {
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+/* ==========================================================================
+   BARRA DE NAVEGACIÓN INFERIOR (BOTTOM TAB BAR)
+   ========================================================================== */
+.bottom-nav-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: calc(var(--safe-bottom) + 58px);
+  padding-bottom: var(--safe-bottom);
+  background: rgba(6, 23, 18, 0.92);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border-glass);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.nav-tab-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  transition: all 0.2s ease;
+}
+
+.nav-tab-btn.active {
+  color: var(--primary-light);
+  background: rgba(16, 185, 129, 0.15);
+}
+
+.nav-tab-btn:active {
+  transform: scale(0.92);
+}
+
+.nav-tab-icon {
+  font-size: 1.25rem;
+}
+
+.nav-tab-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+/* ==========================================================================
+   KEYFRAME ANIMATIONS
+   ========================================================================== */
+@keyframes gentle-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes bird-idle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(1.5deg); }
+}
+
+@keyframes bird-happy {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-24px) scale(1.12); }
+  60% { transform: translateY(-6px) scale(0.98); }
+}
+
+@keyframes bird-reject {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-12px) rotate(-6deg); }
+  75% { transform: translateX(12px) rotate(6deg); }
+}
+
+@keyframes pulse-heart {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.22); }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  100% { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes pop-alert {
+  0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+@keyframes rotate-halo {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes avatar-walk {
+  0% { transform: translateY(0) rotate(-2deg); }
+  100% { transform: translateY(-6px) rotate(2deg); }
+}
+
+@keyframes reach-arm {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-55deg) translate(8px, -4px); }
+}
+
+@keyframes float-hero {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.03); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bounce-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Pajarero - Biodiversidad de Cali",
+  "short_name": "Pajarero",
+  "description": "Videojuego móvil de exploración y avistamiento de aves en Cali, Colombia.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#061712",
+  "theme_color": "#061712",
+  "lang": "es-CO",
+  "icons": [
+    {
+      "src": "img/pajaro1_chlorochrysa_nitidissima.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "img/pajaro1_chlorochrysa_nitidissima.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["games", "education"]
+}
